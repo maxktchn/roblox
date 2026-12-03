@@ -98,10 +98,12 @@ The restaurant's food has gone rotten and come alive. You're the chef, and you h
 - The recipe card keeps showing up in every "Order Up!" until it is taken. If several are ready, they fill the 3 card slots first.
 - A recipe is a weapon with one level: it can't be upgraded further, and its old weapon never comes back.
 
-**Recipe starting values** (tune in `Recipes.luau`). Phase 1 shipped the first three; P2-3 (#104) added the gadget recipes below them. Each recipe adds a new trick, not just bigger numbers:
+**Recipe starting values** (tune in `Recipes.luau`). Phase 1 shipped the first three; P2-6 (#107) added Steamroller and Flambé Pan; P2-3 (#104) added the gadget recipes below them. Each recipe adds a new trick, not just bigger numbers:
 | Recipe | Shape | Numbers |
 |---|---|---|
 | Sushi Master Blade | Arc | 30 damage, 150° slash, 13 range, every 0.45 s, +25% crit chance on this weapon |
+| Steamroller | Projectile (aimed) | A 6-wide pin rolls 28 studs every 1.1 s, 40 damage (full for 11 studs, then down to 40% at the end), each enemy hit once; every enemy it hits is **flattened**: can't move for 1 s and takes +20% damage (the Big Cheese is only slowed, the Microwave Monster isn't affected) |
+| Flambé Pan | Arc (aimed) | 30 damage, 200° swing, 10 range, every 0.8 s, knockback 3; each swing drops 5 fire splats (4 wide) along the arc that last 2.5 s and burn 3 every 0.5 s |
 | Ghost Pepper Blaster | Arc | 7 damage, 120° cone, 13 range, every 0.7 s, burns 8/s for 3 s |
 | Fondue Ring | Orbit | 6 forks on a 9-stud circle, 260°/s, 9 damage, burns 4/s for 2 s |
 | Condiment Flood | Trail | 6-stud splats that last 4 s, slow 50% and do 8 every 0.5 s; its ticks can crit; also drops one every 0.6 s while the chef stands still |
@@ -152,13 +154,15 @@ Design: `docs/superpowers/specs/2026-11-21-run-rewards-design.md` (#106). Every 
   - **Free:** Chef's Knife, so every player has a starter
   - **Achievement:** Rolling Pin and Meat Cleaver
   - **Chest drop:** Every other starter. It drops at random from chests (see 4.8).
+- **Achievement unlocks** are checked when a run ends (`UnlockRule` in `Starters.luau`): the first time a rule is met, a Common Lv 1 copy goes into the gear inventory, marked New, and the run-over banner says "New starter unlocked". Each starter is given once ever (`Unlocks.Starters` in the save).
+- **Your last copy of any starter can't be salvaged**, so a starter you earned (or the free Knife) is never lost (#150).
 - Every unlock gives the player the **Common** version. Higher tiers come from merging (see 4.2). Extra copies of any starter, including achievement starters, come from chests.
 
 | Starter | Attack | Unlock | Recipe | MVP |
 |---|---|---|---|---|
 | Chef's Knife | Quick slashes in the direction you face | Free (default) | + Salt = **Sushi Master Blade** (crit combos) | Yes |
-| Frying Pan | Wide swing with heavy knockback | Chest drop | + Butter = **Flambé Pan** (leaves a fire trail) | Yes |
-| Rolling Pin | Rolls forward, hits everything in its path | Achievement: Clear Chapter 1 | + Bread = **Steamroller** | Yes |
+| Frying Pan | Wide 180° swing toward where you aim, knocking enemies back (elites half as far, bosses not at all) | Chest drop | + Butter = **Flambé Pan** (leaves a burning arc) | Yes |
+| Rolling Pin | Rolls toward where you aim, hitting everything in its path once | Achievement: Clear Chapter 1 | + Bread = **Steamroller** (flattens enemies) | Yes |
 | Meat Cleaver | Thrown, comes back like a boomerang | Achievement: Defeat 5,000 enemies total | + Hot Sauce = **Butcher's Fury** | No |
 | Whisk | Spinning flurry at close range | Chest drop | + Coffee = **Hurricane Whisk** | No |
 | Ladle | Lobs soup that leaves damaging puddles | Chest drop | + Beef Jerky = **Stew Cauldron** | No |
@@ -166,6 +170,10 @@ Design: `docs/superpowers/specs/2026-11-21-run-rewards-design.md` (#106). Every 
 **Chef's Knife starting values** (Lv 1 → Lv 5): damage 10 / 13 / 13 / 16 / 20, cooldown 0.8 / 0.8 / 0.65 / 0.65 / 0.55 s, range 10 / 10 / 11 / 12 / 12 studs, arc 90° / 90° / 100° / 100° / 120°.
 
 **Frying Pan starting values** (Lv 1 → Lv 5): damage 14 / 17 / 17 / 20 / 22 (raised by 2 after the #153 bot runs, where it won 1 of 3), cooldown 1.1 / 1.1 / 0.95 / 0.95 / 0.85 s, range 9 / 9 / 9.5 / 10 / 10 studs, arc 180° / 180° / 190° / 190° / 200°, knockback 3 / 3 / 3.5 / 3.5 / 4 studs.
+
+**Rolling Pin starting values** (Lv 1 → Lv 5): damage 14 / 17 / 17 / 20 / 24, cooldown 1.4 / 1.4 / 1.2 / 1.2 / 1.0 s, roll length 20 / 20 / 22 / 24 / 26 studs, path width 4 / 4 / 4.5 / 4.5 / 5 studs, full damage for the first 8 / 8 / 9 / 9 / 10 studs, then down to 40% by the end of the roll. It rolls at 32 studs/s and hits each enemy in its path once.
+
+**Starter bot runs** (#153, 3 runs each, one per card strategy, before the Pan's +2): Knife 2 wins (+1 stall at the Big Cheese), Rolling Pin 2 wins / 1 loss, Frying Pan 1 win / 2 losses. Fruit Flies did the most damage to the chef in every Pan run, so the Pan's slow swing lets fast enemies through.
 
 ### 3.2 Kitchen Gadgets (shared pool)
 | Gadget | Behavior | Recipe |
@@ -310,12 +318,12 @@ All 7 ingredients are in the MVP. Ingredients share the 6 combined slots with ga
 **Enemies in the timeline:** all five Chapter 1 enemies spawn (`RunRules.EnemyPool`, since P2-2 #122). The Big Cheese mini-boss arrives at 3:00 (#84): spawns stop and the clock holds at 3:00 until all its pieces are defeated, then the timeline carries on. At 6:00 the Microwave Monster arrives; defeating it wins the run.
 
 ### 3.7 Chapters (maps)
-- Chapters unlock in order. Beat a chapter's final boss to unlock the next one. A chapter without a timeline yet (2 to 4) shows "Coming soon" on the lobby's Chapters tab (#152) even when the one before it is cleared. Cleared chapters are saved (`Unlocks.Cleared`); the selected chapter is not.
+- Chapters unlock in order. Beat a chapter's final boss to unlock the next one. Clearing Chapter 1 also unlocks the **Rolling Pin** (3.1). A chapter without a timeline yet (2 to 4) shows "Coming soon" on the lobby's Chapters tab (#152) even when the one before it is cleared. Cleared chapters are saved (`Unlocks.Cleared`); the selected chapter is not. Tapping a playable chapter on the Chapters tab selects it, Home shows it, and Play starts it.
 - Each run is about 6 minutes plus the boss fight (about 7 minutes of real time, since card picks pause the clock).
 
 | # | Map | Notes | MVP |
 |---|---|---|---|
-| 1 | Diner Kitchen | Starter map. First clear: Rare Chef's Hat (2.8) | Yes |
+| 1 | Diner Kitchen | Starter map. First clear: Rare Chef's Hat (2.8) and the Rolling Pin (3.1) | Yes |
 | 2 | Bakery | Flour clouds that block vision | No |
 | 3 | Sushi Bar | Conveyor belts that move the player | No |
 | 4 | Walk-in Freezer | Ice floor where players slide | No |
@@ -405,7 +413,7 @@ A full maxed Legendary set is about **x2.8 damage and x2.5 HP**. Chapter 1 stays
 - Max level depends on rarity (see 4.2). At the cap, the only way up is merging
 - **Salvage:** Players can salvage any gear item, including one just received. This **destroys the item** and gives **1 of the slot's material**, some gold by rarity (`Gear.SalvageGold`: Common 20, Fine 60, Rare 180, Epic 540, Legendary 1,620), and **80%** of the gold and materials spent leveling it (starting value, tune later).
   - Equipped gear can't be salvaged
-  - Your last Chef's Knife can't be salvaged, so players always have a starter
+  - Your last copy of any starter (the Chef's Knife, or one you earned) can't be salvaged, so players always have a starter
   - Show a confirmation popup before salvaging Epic or Legendary items
 
 ### 4.4 Materials
