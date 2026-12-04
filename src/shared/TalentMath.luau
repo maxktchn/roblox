@@ -106,7 +106,7 @@ function TalentMath.describe(totals: Totals): string
 	end
 	add(totals.Attack, `{percent(totals.Attack)} attack`)
 	add(totals.MaxHp, `{percent(totals.MaxHp)} max HP`)
-	add(totals.Armor, `+{math.round(totals.Armor * 10) / 10} armor`)
+	add(totals.Armor, `+{math.round(totals.Armor * 100) / 100} armor`)
 	add(totals.PieHealing, `{percent(totals.PieHealing)} pie healing`)
 	add(totals.Reroll, `+{totals.Reroll} reroll{if totals.Reroll == 1 then "" else "s"}`)
 	add(totals.StartingPie, "starting Pie")

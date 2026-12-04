@@ -96,7 +96,7 @@ function StatsService.setGearBonuses(attack: number, hp: number)
 end
 
 -- Set this run's talent bonuses (TalentService, when a run starts; reset() leaves them alone).
--- Fractions except Armor (flat): { Attack = 0.12, MaxHp = 0.18, Armor = 3, PieHealing = 0.3,
+-- Fractions except Armor (flat): { Attack = 0.12, MaxHp = 0.18, Armor = 1.5, PieHealing = 0.3,
 -- PickupRange = 0.1, MoveSpeed = 0.05 }.
 function StatsService.setTalentBonuses(bonuses: {
 	Attack: number,

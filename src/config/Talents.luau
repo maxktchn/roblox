@@ -50,7 +50,9 @@ local Talents: Config = {
 	StandardCycle = {
 		{ Kind = "Attack", Amount = 0.02, Text = "+2% attack" },
 		{ Kind = "MaxHp", Amount = 0.03, Text = "+3% max HP" },
-		{ Kind = "Armor", Amount = 0.5, Text = "+0.5 armor" },
+		-- 0.25 (was 0.5): +3 armor at 30 nodes halved the Meatball's and Fruit Flies' hits and
+		-- stacked with Beef Jerky to 8, so most hits did the minimum 1 (#165 bot runs).
+		{ Kind = "Armor", Amount = 0.25, Text = "+0.25 armor" },
 		{ Kind = "PieHealing", Amount = 0.05, Text = "+5% pie healing" },
 	},
 	Specials = {
